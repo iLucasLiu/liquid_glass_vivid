@@ -1,0 +1,33 @@
+.dart_tool/
+build/
+example/build/
+example/.dart_tool/
+example/pubspec.lock
+pubspec.lock
+# 展示页及原始视频由静态站点分发，避免增加组件下载体积。
+site/
+# 排除本机配置、构建结果和签名资料，避免新增示例文件时意外打包。
+**/coverage/
+**/.gradle/
+**/Pods/
+**/ephemeral/
+**/local.properties
+**/key.properties
+**/Generated.xcconfig
+**/flutter_export_environment.sh
+**/GeneratedPluginRegistrant.*
+**/generated_plugin_registrant.*
+**/*.iml
+**/*.log
+**/.env
+**/.env.*
+**/*.jks
+**/*.keystore
+**/*.p12
+**/*.pfx
+**/*.p8
+**/*.pem
+**/*.key
+**/*.mobileprovision
+**/*.provisionprofile
+**/*.p7b

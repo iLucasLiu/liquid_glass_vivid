@@ -1,0 +1,19 @@
+name: liquid_glass_example
+description: 液态玻璃组件的独立示例与回退效果检查。
+publish_to: none
+version: 1.0.0+1
+environment:
+  sdk: ^3.11.0
+dependencies:
+  flutter:
+    sdk: flutter
+  # SDK 自适应控件会引用此字体，避免示例在 iOS 缺字及 Web 构建字体警告。
+  cupertino_icons: ^1.0.8
+  liquid_glass_vivid:
+    path: ../
+dev_dependencies:
+  flutter_lints: ^5.0.0
+  flutter_test:
+    sdk: flutter
+flutter:
+  uses-material-design: true

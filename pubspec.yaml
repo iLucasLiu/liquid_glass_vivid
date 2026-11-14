@@ -1,0 +1,31 @@
+name: liquid_glass_vivid
+description: "Floating liquid glass navigation for Flutter with draggable lenses, bottom and side layouts, background refraction, and renderer fallbacks."
+version: 0.1.0-dev.1
+homepage: https://ilucasliu.github.io/liquid_glass_vivid/
+repository: https://github.com/iLucasLiu/liquid_glass_vivid
+issue_tracker: https://github.com/iLucasLiu/liquid_glass_vivid/issues
+screenshots:
+  - description: Floating glass navigation on a real Android device, shown in an app's home page.
+    path: doc/screenshots/preview.png
+  - description: A pressed glass lens refracting the edges of adjacent icons on the same home page.
+    path: doc/screenshots/held.png
+  - description: Focus-page text passing behind the navigation bar on a real Android device.
+    path: doc/screenshots/scroll.png
+topics:
+  - liquid-glass
+  - navigation
+  - widgets
+environment:
+  sdk: ^3.11.0
+  flutter: '>=3.41.0'
+dependencies:
+  flutter:
+    sdk: flutter
+dev_dependencies:
+  flutter_lints: ^5.0.0
+  flutter_test:
+    sdk: flutter
+flutter:
+  shaders:
+    - shaders/liquid_glass.frag
+    - shaders/liquid_glass_content.frag

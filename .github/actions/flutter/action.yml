@@ -1,0 +1,15 @@
+name: Official Flutter
+description: Install an official Flutter SDK in the isolated runner
+inputs:
+  ref:
+    required: true
+    description: Flutter tag or channel branch
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        GLASS_SDK_REF: ${{ inputs.ref }}
+      run: |
+        git clone --depth 1 --branch "$GLASS_SDK_REF" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+        echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"

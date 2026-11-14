@@ -1,0 +1,74 @@
+name: Package checks
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'lib/**'
+      - 'shaders/**'
+      - 'test/**'
+      - 'example/**'
+      - 'tool/**'
+      - 'pubspec.yaml'
+      - 'analysis_options.yaml'
+      - '.github/workflows/verify.yml'
+      - '.github/actions/**'
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  package:
+    name: Package (${{ matrix.sdk }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        sdk: ['3.41.0', 'stable']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/flutter
+        with:
+          ref: ${{ matrix.sdk }}
+      - name: Analyze, test and build Web
+        run: bash tool/check.sh --web
+  android:
+    name: Android (${{ matrix.sdk }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        sdk: ['3.41.0', 'stable']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: ./.github/actions/flutter
+        with:
+          ref: ${{ matrix.sdk }}
+      - name: Build independent Android example
+        working-directory: example
+        run: |
+          flutter pub get
+          flutter build apk --debug --no-pub
+  ios:
+    name: iOS (${{ matrix.sdk }})
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        sdk: ['3.41.0', 'stable']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/flutter
+        with:
+          ref: ${{ matrix.sdk }}
+      - name: Build independent iOS simulator example
+        working-directory: example
+        run: |
+          flutter pub get
+          flutter build ios --simulator --debug --no-codesign --no-pub
