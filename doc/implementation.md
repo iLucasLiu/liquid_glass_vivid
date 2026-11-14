@@ -80,3 +80,7 @@ try {
 超预算帧与内存；Web 调试和 Widget 测试不能代替真机测量。
 
 实际验证范围见[验收记录](validation.md)。
+
+## Android 示例工具链
+
+Flutter 3.41 与新版 SDK 的 Android 构建最低要求不同。tool/android_example.dart 按 SDK 修订在 example/build 下创建独立宿主，只同步示例 Dart 界面与组件 path 依赖；不修改源工程或全局 SDK。使用方法见 example/README.md。

@@ -51,10 +51,9 @@ jobs:
         with:
           ref: ${{ matrix.sdk }}
       - name: Build independent Android example
-        working-directory: example
         run: |
           flutter pub get
-          flutter build apk --debug --no-pub
+          dart run tool/android_example.dart --build --debug
   ios:
     name: iOS (${{ matrix.sdk }})
     runs-on: macos-latest
