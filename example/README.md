@@ -13,3 +13,5 @@ flutter run -d <device-id>
 独立分发示例前，请设置自己的应用标识和签名。示例不包含开发者账户或签名资料。
 
 验证方式见[验收范围](../doc/validation.md)。
+
+iOS 示例的部署目标为 iOS 15+，兼容当前 Xcode 的支持范围；组件本身的系统最低版本由宿主的 Flutter SDK 决定。
