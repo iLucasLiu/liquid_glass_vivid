@@ -1,6 +1,6 @@
 # Liquid Glass Vivid
 
-[中文](README.zh-CN.md)
+[Live demo](https://ilucasliu.github.io/liquid_glass_vivid/) · [pub.dev](https://pub.dev/packages/liquid_glass_vivid) · [中文](README.zh-CN.md)
 
 A Flutter liquid glass navigation bar with bottom and side layouts, a draggable
 lens, and background refraction. Supports light/dark themes, RTL, and reduced
@@ -12,12 +12,11 @@ motion. Requires Flutter 3.41+ and Dart 3.11+; depends only on the Flutter SDK.
 
 ## Get started
 
-The package is a preview. Add a local dependency:
+Add the preview release:
 
 ```yaml
 dependencies:
-  liquid_glass_vivid:
-    path: ../liquid_glass_vivid
+  liquid_glass_vivid: ^0.1.0-dev.1
 ```
 
 Import `package:liquid_glass_vivid/liquid_glass_vivid.dart` and place this in a
@@ -56,7 +55,7 @@ the destination before committing.
 ## Validation and performance
 
 - Official Flutter 3.41.0 and stable CI: analysis, 34 package tests, one example
-  test, and Web release build passed on 2026-11-14.
+  test, and Web release build passed on 2026-11-15.
 - Default quality preserves device pixel ratio. Balanced quality caps background
   sampling at DPR 2 with a 33 ms minimum update interval.
 - Device Profile frame-time benchmarks are pending; 60/120 fps is not certified.

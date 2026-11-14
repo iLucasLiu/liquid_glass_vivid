@@ -27,7 +27,9 @@ GitHub Free 的免费 Pages 适用于公开仓库。不要为了展示组件而�
 5. 把已生效的地址填入 `homepage`，组件公开仓库地址填入 `repository`，再执行发布预检。
 
 `pages.example.yml` 在本目录中不会触发任何部署。只有复制进目标仓库的工作流目录后才会运行。
-尚未创建公开仓库或上线站点，不把预期网址当成已生效的地址。
+公开仓库：https://github.com/iLucasLiu/liquid_glass_vivid
+
+主页：https://ilucasliu.github.io/liquid_glass_vivid/
 
 站点资源使用相对路径，兼容项目站点的子路径；仅部署 `site/`，不上传整个源码目录。
 站点目录与 MP4 由 `.pubignore` 排除，组件包保留高清截图和 README 动图。

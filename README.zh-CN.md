@@ -1,6 +1,6 @@
 # Liquid Glass Vivid
 
-[English](README.md)
+[在线演示](https://ilucasliu.github.io/liquid_glass_vivid/) · [pub.dev](https://pub.dev/packages/liquid_glass_vivid) · [English](README.md)
 
 Flutter 液态玻璃导航组件，支持底栏、侧栏、拖动透镜和背景折射，以及深浅主题、RTL 和减少动态效果。
 只依赖 Flutter SDK，要求 Flutter 3.41+、Dart 3.11+。
@@ -11,12 +11,11 @@ Flutter 液态玻璃导航组件，支持底栏、侧栏、拖动透镜和背景
 
 ## 接入
 
-当前为预览包，可通过本地路径使用：
+添加预览版本：
 
 ```yaml
 dependencies:
-  liquid_glass_vivid:
-    path: ../liquid_glass_vivid
+  liquid_glass_vivid: ^0.1.0-dev.1
 ```
 
 导入 `package:liquid_glass_vivid/liquid_glass_vivid.dart`，放入 `Scaffold.body` 等有限尺寸区域。
@@ -52,7 +51,7 @@ LiquidGlassLayout(
 
 ## 测试与性能
 
-- 2026-11-14：官方 Flutter 3.41.0、stable CI 均通过分析、组件 34 项测试、示例 1 项测试及 Web Release 构建。
+- 2026-11-15：官方 Flutter 3.41.0、stable CI 均通过分析、组件 34 项测试、示例 1 项测试及 Web Release 构建。
 - 默认保持设备像素比；节能模式的背景采样最高 DPR 2，最短更新间隔 33ms。
 - 尚无真机 Profile 帧耗时基准，不承诺固定 60/120fps。
 
