@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:liquid_glass_vivid/liquid_glass_vivid.dart';
 
 import 'src/material_compat.dart';
+import 'button_demo.dart';
 
 void main() => runApp(const GlassExample());
 
@@ -56,6 +57,14 @@ class _GlassExampleState extends State<GlassExample> {
                   child: Wrap(
                     spacing: 8,
                     children: [
+                      ActionChip(
+                        label: const Text('按钮示例'),
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const GlassButtonExample(),
+                          ),
+                        ),
+                      ),
                       FilterChip(
                         label: const Text('深色'),
                         selected: _dark,

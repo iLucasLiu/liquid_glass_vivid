@@ -9,7 +9,7 @@ import 'shader_programs.dart';
 import 'navigation_metrics.dart';
 import 'backdrop_source.dart';
 
-/// 外壳采样页面，透镜另行折射绿色内容；两者均不使用原生平台视图。
+/// 外壳采样页面，透镜另行折射强调色内容；两者均不使用原生平台视图。
 class LiquidGlassSurface extends StatefulWidget {
   const LiquidGlassSurface({
     super.key,
@@ -68,6 +68,8 @@ class _LiquidGlassSurfaceState extends State<LiquidGlassSurface>
   late final AnimationController _press;
   final _sourceKey = GlobalKey();
   late final ContentTextureCache<ui.Image> _contentCache;
+  bool _loadingContent = false;
+  bool get _needsContent => !widget.lens.isEmpty && widget.lensChild != null;
 
   @override
   void initState() {
@@ -99,7 +101,7 @@ class _LiquidGlassSurfaceState extends State<LiquidGlassSurface>
       release: (image) => image.dispose(),
       onError: (error, _) => debugPrint('液态玻璃内容纹理生成失败：$error'),
     );
-    _loadContentShader();
+    if (_needsContent) _loadContentShader();
     _loadBackgroundShader();
   }
 
@@ -109,8 +111,9 @@ class _LiquidGlassSurfaceState extends State<LiquidGlassSurface>
       final program = await LiquidGlassShaders.loadBackground();
       if (!mounted) return;
       setState(() {
-        _backgroundShader = program.fragmentShader();
-        _edgeShader = program.fragmentShader();
+        _backgroundShader ??= program.fragmentShader();
+        // 普通按钮没有导航透镜，不创建窄边专用的着色器实例。
+        if (!widget.lens.isEmpty) _edgeShader ??= program.fragmentShader();
       });
     } catch (error) {
       debugPrint('液态玻璃背景加载失败，使用磨砂回退：$error');
@@ -118,12 +121,16 @@ class _LiquidGlassSurfaceState extends State<LiquidGlassSurface>
   }
 
   Future<void> _loadContentShader() async {
+    if (_loadingContent || _contentShader != null) return;
+    _loadingContent = true;
     try {
       final program = await LiquidGlassShaders.loadContent();
       if (!mounted) return;
       setState(() => _contentShader = program.fragmentShader());
     } catch (error) {
       debugPrint('液态玻璃前景加载失败，使用缩放回退：$error');
+    } finally {
+      _loadingContent = false;
     }
   }
 
@@ -141,6 +148,11 @@ class _LiquidGlassSurfaceState extends State<LiquidGlassSurface>
   @override
   void didUpdateWidget(LiquidGlassSurface oldWidget) {
     super.didUpdateWidget(oldWidget);
+    // 自定义表面可以在运行中增加透镜，按需补齐资源而不重建页面状态。
+    if (_needsContent) _loadContentShader();
+    if (!widget.lens.isEmpty && oldWidget.lens.isEmpty) {
+      _loadBackgroundShader();
+    }
     if (widget.materialProgress == null && widget.active != oldWidget.active) {
       // 松手后短暂保留亮边，再褪去色散，避免突然切回灰色底板。
       _press.animateTo(

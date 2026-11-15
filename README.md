@@ -2,13 +2,15 @@
 
 [Live demo](https://ilucasliu.github.io/liquid_glass_vivid/) · [pub.dev](https://pub.dev/packages/liquid_glass_vivid) · [中文](README.zh-CN.md)
 
-A Flutter liquid glass navigation bar with bottom and side layouts, a draggable
+A Flutter liquid glass kit with navigation, buttons, surfaces, bottom and side layouts, a draggable
 lens, and background refraction. Supports light/dark themes, RTL, and reduced
 motion. Requires Flutter 3.41+ and Dart 3.11+; depends only on the Flutter SDK.
 
-![Real Android device: lens dragging and focus-page scrolling behind the glass bar](doc/screenshots/demo.gif)
+![Real Android device: lens dragging and focus-page scrolling behind the glass bar](https://raw.githubusercontent.com/iLucasLiu/liquid_glass_vivid/main/doc/screenshots/demo.gif)
 
 [Full-resolution static screenshot](doc/screenshots/preview.png) · [Pressed lens](doc/screenshots/held.png) · [Background scrolling](doc/screenshots/scroll.png)
+
+The development version adds [glass buttons](doc/buttons.md); this API is not in the published 0.1.0-dev.1 yet.
 
 ## Get started
 
@@ -54,11 +56,10 @@ the destination before committing.
 
 ## Validation and performance
 
-- Official Flutter 3.41.0 and stable CI: analysis, 34 package tests, one example
-  test, and Web release build passed on 2026-11-15.
+- Development version: analysis, 40 package tests and two example tests passed on the pinned Flutter 3.41.10 SDK; Android Profile multi-button scrolling was measured.
 - Default quality preserves device pixel ratio. Balanced quality caps background
   sampling at DPR 2 with a 33 ms minimum update interval.
-- Device Profile frame-time benchmarks are pending; 60/120 fps is not certified.
+- [Device measurements and reproduction](doc/performance.md) document frame times, process memory and limitations; 60/120 fps is not certified. Published-version dual-SDK CI results are in the validation coverage.
 
 See [implementation and limitations](doc/implementation.md),
 [validation coverage](doc/validation.md), and the [runnable example](example/README.md).

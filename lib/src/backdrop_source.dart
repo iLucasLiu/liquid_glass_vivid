@@ -129,11 +129,16 @@ class _BackdropSource extends SingleChildRenderObjectWidget {
 }
 
 class GlassBackdropSourceBox extends RenderProxyBox {
-  GlassBackdropSourceBox(this._controller, this._color);
+  GlassBackdropSourceBox(this._controller, this._color)
+    : _hasCaptureLayer = _controller != null;
   GlassBackdropController? _controller;
   GlassBackdropController? get controller => _controller;
+  // 缓存页隐藏时可能跳过绘制。首次启用后保留重绘边界，避免反复切换材质
+  // 时旧边界与 OffsetLayer 的生命周期错位，导致再次显示时中断页面绘制。
+  // 关闭捕获仍会注销页面源并释放客户端纹理；保留的只是合成节点。
+  bool _hasCaptureLayer;
   @override
-  bool get isRepaintBoundary => _controller != null;
+  bool get isRepaintBoundary => _hasCaptureLayer;
   @override
   bool get alwaysNeedsCompositing => isRepaintBoundary;
 
@@ -141,8 +146,16 @@ class GlassBackdropSourceBox extends RenderProxyBox {
     if (identical(value, _controller)) return;
     if (_controller?.source == this) _controller?.source = null;
     _controller = value;
+    if (value != null && !_hasCaptureLayer) {
+      _hasCaptureLayer = true;
+      markNeedsCompositingBitsUpdate();
+    }
+    // 隐藏页不一定立即重绘，也必须立即解除旧控制器的回调引用。
+    final currentLayer = layer;
+    if (currentLayer is _BackdropSourceLayer) {
+      currentLayer.onChanged = value?.changed;
+    }
     if (attached) _register();
-    markNeedsCompositingBitsUpdate();
     markNeedsPaint();
   }
 
@@ -193,7 +206,10 @@ class GlassBackdropSourceBox extends RenderProxyBox {
 
   Future<ui.Image>? capture(Rect bounds, double ratio) {
     final snapshotLayer = layer;
-    if (!attached || snapshotLayer is! _BackdropSourceLayer || !hasSize) {
+    if (controller == null ||
+        !attached ||
+        snapshotLayer is! _BackdropSourceLayer ||
+        !hasSize) {
       return null;
     }
     var dirty = false;
@@ -297,6 +313,146 @@ class GlassBackdropController {
     return client;
   }
 
+  /// 相邻且同材质的表面共用一次取样和磨砂，图像以独立句柄交给各实例释放。
+  /// 只在合并后减少像素总量且不降低原分辨率时合并，远处控件保持局部取样。
+  bool _captureTogether(GlassBackdropClient first) {
+    if (!first._needsRaw) return false;
+    final group = [first];
+    var area = first._captureArea;
+    var pixels = area.width * area.height;
+    double ratioFor(Rect bounds, int count) => capturePixelRatio(
+      width: bounds.width,
+      height: bounds.height,
+      deviceRatio: first._ratio,
+      quality: quality,
+      clients: count,
+    );
+    var preservedRatio = ratioFor(area, _clients.length);
+    for (final next in _clients) {
+      if (identical(next, first) ||
+          !next._needsWork ||
+          !next._needsRaw ||
+          next._ratio != first._ratio ||
+          next._sigma != first._sigma ||
+          next._maxSigma != first._maxSigma ||
+          next._retry.delay(_clock.elapsed, quality.minUpdateInterval) >
+              Duration.zero) {
+        continue;
+      }
+      final nextArea = next._captureArea;
+      if (!area.overlaps(nextArea)) continue;
+      final combined = area.expandToInclude(nextArea);
+      final sum = pixels + nextArea.width * nextArea.height;
+      final nextRatio = ratioFor(nextArea, _clients.length);
+      final requiredRatio = nextRatio > preservedRatio
+          ? nextRatio
+          : preservedRatio;
+      if (combined.width * combined.height > sum ||
+          ratioFor(combined, _clients.length - group.length) < requiredRatio) {
+        continue;
+      }
+      group.add(next);
+      area = combined;
+      pixels = sum;
+      preservedRatio = requiredRatio;
+    }
+    if (group.length == 1) return false;
+    unawaited(
+      _captureGroup(
+        group,
+        area,
+        ratioFor(area, _clients.length - group.length + 1),
+      ),
+    );
+    return true;
+  }
+
+  Future<void> _captureGroup(
+    List<GlassBackdropClient> group,
+    Rect area,
+    double ratio,
+  ) async {
+    final page = source;
+    if (page == null) return;
+    final revision = _revision;
+    final fillColor = page.color;
+    final geometries = {for (final client in group) client: client._geometry};
+    final keys = {for (final client in group) client: client._requestKey};
+    final sigma = group.first._sigma;
+    final bounds = Rect.fromLTRB(
+      (area.left * ratio).floor() / ratio,
+      (area.top * ratio).floor() / ratio,
+      (area.right * ratio).ceil() / ratio,
+      (area.bottom * ratio).ceil() / ratio,
+    );
+    for (final client in group) {
+      client._busy = true;
+      client._cancelWake();
+      client._retry.started(_clock.elapsed);
+    }
+    ui.Image? raw;
+    ui.Image? blurred;
+    bool valid(GlassBackdropClient client) =>
+        !client._disposed &&
+        geometries[client] == client._geometry &&
+        source == page &&
+        _active;
+    try {
+      final pending = captureOverride != null
+          ? captureOverride!(page, bounds, ratio)
+          : page.capture(bounds, ratio);
+      if (pending == null) {
+        for (final client in group) {
+          final key = keys[client]!;
+          client._emptyRetries = client._emptyKey == key
+              ? client._emptyRetries + 1
+              : 1;
+          client._emptyKey = key;
+        }
+        return;
+      }
+      final captured = await pending;
+      try {
+        if (!group.any(valid)) return;
+        raw = await group.first._filled(captured, fillColor);
+      } finally {
+        captured.dispose();
+      }
+      if (!group.any(valid)) return;
+      blurred = await group.first._blur(raw, sigma * ratio);
+      for (final client in group) {
+        if (!valid(client)) continue;
+        client._acceptShared(
+          raw,
+          blurred,
+          bounds,
+          ratio,
+          revision,
+          geometries[client]!,
+          sigma,
+        );
+      }
+    } catch (error, stack) {
+      var reported = false;
+      for (final client in group) {
+        if (client._disposed) continue;
+        client._retry.failed(keys[client]!, _clock.elapsed);
+        if (!reported && !client._reportedError) {
+          report(error, stack);
+          reported = true;
+        }
+        client._reportedError = true;
+      }
+    } finally {
+      raw?.dispose();
+      blurred?.dispose();
+      for (final client in group) {
+        client._busy = false;
+      }
+      if (group.any((client) => client._needsWork)) schedule();
+    }
+  }
+
   void changed() {
     _revision++;
     schedule();
@@ -388,6 +544,36 @@ class GlassBackdropClient extends ChangeNotifier {
   ui.Image? blurred;
   Rect bounds = Rect.zero;
 
+  Rect get _captureArea => _requested!.inflate(8 + _maxSigma * 3);
+
+  /// 结果状态与通知由实例自行提交；共享图像只增加句柄，不复制底层像素。
+  void _acceptShared(
+    ui.Image nextRaw,
+    ui.Image nextBlurred,
+    Rect region,
+    double ratio,
+    int revision,
+    int geometry,
+    double sigma,
+  ) {
+    final oldRaw = raw;
+    final oldBlurred = blurred;
+    raw = nextRaw.clone();
+    blurred = nextBlurred.clone();
+    bounds = region;
+    _capturedRatio = ratio;
+    _completedRevision = revision;
+    _completedGeometry = geometry;
+    _completedSigma = sigma;
+    _reportedError = false;
+    _emptyRetries = 0;
+    _emptyKey = null;
+    _retry.succeeded();
+    notifyListeners();
+    oldRaw?.dispose();
+    oldBlurred?.dispose();
+  }
+
   Object get _requestKey => (controller._revision, _geometry, _sigma);
   bool get _needsRaw =>
       raw == null ||
@@ -443,7 +629,7 @@ class GlassBackdropClient extends ChangeNotifier {
       });
     } else {
       _cancelWake();
-      unawaited(_capture());
+      if (!controller._captureTogether(this)) unawaited(_capture());
     }
   }
 
@@ -487,7 +673,7 @@ class GlassBackdropClient extends ChangeNotifier {
     final key = _requestKey;
     final needsRaw = _needsRaw;
     // 预留最大磨砂余量，通透感改变时不用重新截取同一份页面。
-    final requestedBounds = _requested!.inflate(8 + _maxSigma * 3);
+    final requestedBounds = _captureArea;
     final ratio = needsRaw
         ? capturePixelRatio(
             width: requestedBounds.width,

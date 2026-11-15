@@ -7,5 +7,5 @@
 5. 从已验收的版本提交执行 `flutter pub publish`，确认 pub.dev 返回的版本。
 6. 为同一提交创建版本 tag 与 GitHub Release；每次更新递增版本号。
 
-公开源码、示例、测试、截图与 MIT 许可证会随组件分发。`site/` 和完整 MP4 由 Pages 分发，不进入 pub 包。
+公开源码、示例、测试、高清静态截图与 MIT 许可证会随组件分发。README 动图从公开仓库加载；`site/`、GIF 和完整 MP4 不进入 pub 包，现有素材文件保留。
 主页和仓库地址在 pubspec 中维护；上线状态与验证范围见 doc/validation.md。

@@ -6,6 +6,8 @@ example/pubspec.lock
 pubspec.lock
 # 展示页及原始视频由静态站点分发，避免增加组件下载体积。
 site/
+# README 动图从公开仓库加载，保留高清静态截图，减少组件下载体积。
+doc/screenshots/demo.gif
 # 排除本机配置、构建结果和签名资料，避免新增示例文件时意外打包。
 **/coverage/
 **/.gradle/
