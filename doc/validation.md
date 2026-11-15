@@ -38,10 +38,18 @@ iOS 源示例部署目标为 15+。本地固定 Flutter 3.41.10 适配工具链�
 
 0.1.0-dev.2 在固定 Flutter 3.41.10／Dart 3.11.5 下通过分析、组件 40 项及独立示例 2 项测试。
 覆盖圆形／胶囊按钮、键盘和禁用、分类切换、共享纹理取样／独立释放、失败退避、迟到结果释放，
-以及材质和高对比度切换时缓存页面的状态及合成节点稳定性。上述官方双 SDK CI 表格记录的是公开 dev.1；dev.2 的对应提交检查见[组件工作流](https://github.com/iLucasLiu/liquid_glass_vivid/actions/workflows/verify.yml)。
+以及材质和高对比度切换时缓存页面的状态及合成节点稳定性。上述官方双 SDK CI 表格记录的是公开 dev.1；[dev.2 官方 CI](https://github.com/iLucasLiu/liquid_glass_vivid/actions/runs/43729395751)的六项任务也全部通过，测试数量为组件 40 项、示例 2 项。
 
 独立按钮示例已加入完整背景源接入、返回／收藏／禁用操作及可滚动分类行；
 原生 Profile 场景覆盖八个按钮与底栏同时显示、正文往返滚动。原始帧耗时与进程 RSS 不是组件显存、长期稳定性或其他平台验收结论。
+
+## 0.1.0-dev.3 补充验证（2026-11-16）
+
+- 固定 Flutter 3.41.10／Dart 3.11.5：分析、组件 45 项与示例 2 项测试；新增移除、拖动中移除及 GlobalKey 重挂载回归。对应源码的官方双 SDK CI 见[组件工作流](https://github.com/iLucasLiu/liquid_glass_vivid/actions/workflows/verify.yml)。
+- macOS：实际宿主集成流程通过。确认 `ImageFilter.isShaderFilterSupported == false` 时背景纹理就绪；覆盖侧栏切页、滚动、清透材质、按住拖动、松手提交、磨砂／液态反复切换及分类按压。查看六张 Flutter 渲染图层截图；不是系统窗口截图。
+- Web：实际宿主 Release／CanvasKit、390×844 浏览器窗口。检查通透感 0 的背景边缘折射、正文滚动、透镜拖动与松手切页、四页与材质反复切换、分类按压／筛选及全屏按钮；截图复核无分类上下裁切，控制台无错误或警告。
+- HarmonyOS 7.0／API 26 模拟器：固定适配 SDK 的 Debug HAP 构建及包类型检查通过。Flutter 安装阶段 HDC 文件传输停滞，同一 SDK 的 HDC 直接安装重试仍停滞；已停止操作，未完成新包安装与本版本运行效果验收。历史验证不能代替这项结果。
+- macOS／Web 为功能验证，未进行 Profile 帧耗时测量；Android 的历史测量不外推到上述平台。
 
 ## 复核方法
 

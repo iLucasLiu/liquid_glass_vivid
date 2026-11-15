@@ -10,7 +10,7 @@ motion. Requires Flutter 3.41+ and Dart 3.11+; depends only on the Flutter SDK.
 
 [Full-resolution static screenshot](doc/screenshots/preview.png) · [Pressed lens](doc/screenshots/held.png) · [Background scrolling](doc/screenshots/scroll.png)
 
-Version 0.1.0-dev.2 adds [glass buttons](doc/buttons.md) with a complete runnable example.
+[Glass buttons](doc/buttons.md) include a runnable example; 0.1.0-dev.3 fixes gesture cancellation when controls leave the tree.
 
 ## Get started
 
@@ -18,7 +18,7 @@ Add the preview release:
 
 ```yaml
 dependencies:
-  liquid_glass_vivid: ^0.1.0-dev.2
+  liquid_glass_vivid: ^0.1.0-dev.3
 ```
 
 Import `package:liquid_glass_vivid/liquid_glass_vivid.dart` and place this in a
@@ -56,7 +56,7 @@ the destination before committing.
 
 ## Validation and performance
 
-- Analysis, 40 package tests and two example tests passed on the pinned Flutter 3.41.10 SDK; Android Profile multi-button scrolling was measured.
+- Analysis, 45 package tests and two example tests passed on the pinned Flutter 3.41.10 SDK; Android Profile multi-button scrolling was measured.
 - Default quality preserves device pixel ratio. Balanced quality caps background
   sampling at DPR 2 with a 33 ms minimum update interval.
 - [Device measurements and reproduction](doc/performance.md) document frame times, process memory and limitations; 60/120 fps is not certified. Published-version dual-SDK CI results are in the validation coverage.

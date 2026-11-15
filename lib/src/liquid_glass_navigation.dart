@@ -96,6 +96,7 @@ class _LiquidGlassNavigationState extends State<LiquidGlassNavigation>
   int? _expectedIndex;
   int _generation = 0;
   bool _pointerCancelled = false;
+  bool _active = true;
 
   @override
   void initState() {
@@ -108,7 +109,36 @@ class _LiquidGlassNavigationState extends State<LiquidGlassNavigation>
   }
 
   void _tick() {
-    if (mounted) setState(() {});
+    if (mounted && _active) setState(() {});
+  }
+
+  @override
+  void deactivate() {
+    // 子手势识别器会在父 State 停用后才取消，不能再读取该上下文或提交选择。
+    _active = false;
+    _generation++;
+    _travel.stop();
+    _material.stop();
+    _pressed = false;
+    _frosting = false;
+    _pointerCancelled = true;
+    _activePointer = null;
+    _pointerOrigin = null;
+    _secondaryPointers.clear();
+    _pointerOffset = 0;
+    _dragShift = 0;
+    _from = null;
+    _to = null;
+    _expectedIndex = null;
+    _material.value = 0;
+    _travel.value = 1;
+    super.deactivate();
+  }
+
+  @override
+  void activate() {
+    super.activate();
+    _active = true;
   }
 
   bool get _rtl =>
@@ -175,6 +205,7 @@ class _LiquidGlassNavigationState extends State<LiquidGlassNavigation>
 
   /// 点击与松手共用时序：清透滑动 → 首次到位即磨砂渐入；新操作可取消旧收尾。
   Future<void> _settle(int index, {bool commit = true}) async {
+    if (!mounted || !_active) return;
     final generation = ++_generation;
     final from = _currentPosition;
     _travel.stop();
@@ -286,6 +317,7 @@ class _LiquidGlassNavigationState extends State<LiquidGlassNavigation>
 
   @override
   void dispose() {
+    _active = false;
     _generation++;
     _travel.dispose();
     _material.dispose();

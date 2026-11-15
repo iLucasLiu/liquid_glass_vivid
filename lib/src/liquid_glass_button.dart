@@ -40,8 +40,10 @@ class _LiquidGlassButtonState extends State<LiquidGlassButton>
   late final _press = AnimationController(vsync: this);
   bool _pressed = false;
   bool _focused = false;
+  bool _active = true;
 
   void _setPressed(bool value) {
+    if (!mounted || !_active) return;
     // 指针和 InkWell 可能报告同一次按压，不能重复重启过渡。
     if (_pressed == value) return;
     _pressed = value;
@@ -66,7 +68,24 @@ class _LiquidGlassButtonState extends State<LiquidGlassButton>
   }
 
   @override
+  void deactivate() {
+    // InkWell 的取消／失焦可能晚于父节点停用，关闭回调后再让子树退出。
+    _active = false;
+    _pressed = false;
+    _press.stop();
+    super.deactivate();
+  }
+
+  @override
+  void activate() {
+    super.activate();
+    _active = true;
+    _press.value = 0;
+  }
+
+  @override
   void dispose() {
+    _active = false;
     _press.dispose();
     super.dispose();
   }
@@ -83,7 +102,9 @@ class _LiquidGlassButtonState extends State<LiquidGlassButton>
         child: InkWell(
           onTap: widget.onPressed,
           onHighlightChanged: _setPressed,
-          onFocusChange: (value) => setState(() => _focused = value),
+          onFocusChange: (value) {
+            if (mounted && _active) setState(() => _focused = value);
+          },
           customBorder: const StadiumBorder(),
           splashFactory: NoSplash.splashFactory,
           highlightColor: Colors.transparent,

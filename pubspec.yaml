@@ -1,6 +1,6 @@
 name: liquid_glass_vivid
 description: "Liquid glass navigation and buttons for Flutter, with draggable lenses, bottom and side layouts, background refraction, and renderer fallbacks."
-version: 0.1.0-dev.2
+version: 0.1.0-dev.3
 homepage: https://ilucasliu.github.io/liquid_glass_vivid/
 repository: https://github.com/iLucasLiu/liquid_glass_vivid
 issue_tracker: https://github.com/iLucasLiu/liquid_glass_vivid/issues
