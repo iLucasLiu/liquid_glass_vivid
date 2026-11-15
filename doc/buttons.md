@@ -1,6 +1,6 @@
 # Glass buttons
 
-`LiquidGlassButton` is available in the development version (`0.1.0-dev.2`). It supports circular icon buttons and naturally sized capsule controls, including category tabs. Selection and navigation belong to the caller. Arbitrary path outlines are not supported.
+`LiquidGlassButton` is available from `0.1.0-dev.2`. It supports circular icon buttons and naturally sized capsule controls, including category tabs. Selection and navigation belong to the caller. Arbitrary path outlines are not supported.
 
 ## Complete setup
 
