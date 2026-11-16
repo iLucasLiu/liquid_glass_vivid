@@ -1,4 +1,4 @@
-# 独立公开组件仓库的 Pages 示例，不在当前位置触发部署。
+# 只部署 site/ 展示页，不执行 pub.dev 发布。
 name: Component website
 on:
   workflow_dispatch:

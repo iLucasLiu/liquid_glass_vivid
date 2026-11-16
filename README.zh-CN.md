@@ -38,7 +38,7 @@ LiquidGlassLayout(
 )
 ```
 
-让滚动内容延伸到导航下方，并为末尾预留留白。拖动时预览，松手提交；点击时透镜滑到目标后提交。
+让滚动内容延伸到导航下方，并为末尾预留留白。拖动时预览，松手提交；点击同样使用透镜滑动过渡。
 
 ## 常用配置
 
@@ -57,6 +57,6 @@ LiquidGlassLayout(
 - 默认保持设备像素比；节能模式的背景采样最高 DPR 2，最短更新间隔 33ms。
 - [真机测量与复测](doc/performance.md)记录耗时、内存及适用范围，不承诺固定 60/120fps；公开版本的官方双 SDK CI 记录见验收范围。
 
-更多内容见[实现与限制](doc/implementation.md)、[验收范围](doc/validation.md)和[运行示例](example/README.md)。
+更多内容见[文档导航](doc/README.md)、[运行示例](example/README.md)及[开发与发布](doc/publishing.md)。
 
 采用 [MIT 许可证](LICENSE)。

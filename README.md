@@ -40,8 +40,8 @@ LiquidGlassLayout(
 ```
 
 Allow scrollable content to extend behind the bar and add padding at its end.
-Dragging previews the selection; releasing commits it. A tap moves the lens to
-the destination before committing.
+Dragging previews the selection; releasing commits it. Taps use the same lens
+transition.
 
 ## Options
 
@@ -61,7 +61,7 @@ the destination before committing.
   sampling at DPR 2 with a 33 ms minimum update interval.
 - [Device measurements and reproduction](doc/performance.md) document frame times, process memory and limitations; 60/120 fps is not certified. Published-version dual-SDK CI results are in the validation coverage.
 
-See [implementation and limitations](doc/implementation.md),
-[validation coverage](doc/validation.md), and the [runnable example](example/README.md).
+See the [documentation index](doc/README.md), [runnable example](example/README.md),
+and [development and publishing guide](doc/publishing.md).
 
 Licensed under [MIT](LICENSE).
