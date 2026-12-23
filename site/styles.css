@@ -9,3 +9,15 @@
 .media-caption button[aria-pressed="true"]{color:#42651e;border-bottom-color:#739e3b;font-weight:650}
 
 @media(max-width:700px){.topbar .repo-link{display:none}}
+/* 英文标题保留与中文相同的色彩层次。 */
+.hero h1 .headline-line { color: inherit; }
+.language { display: inline-flex; align-items: center; gap: .15rem; }
+.language[hidden] { display: none; }
+.language button { min-height: 2rem; padding: .12rem .33rem; border: 0; border-radius: .25rem; background: transparent; color: inherit; cursor: pointer; font: inherit; }
+.language button[aria-pressed="true"] { background: #e9efdd; color: #40552b; }
+.footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: .05rem 1.55rem; }
+.footer-links a { display: inline-flex; gap: .3rem; align-items: center; min-height: 2.75rem; color: #586155; font-size: .83rem; font-weight: 400; }
+@media (max-width: 780px) {
+  .topbar nav { flex-wrap: wrap; align-items: center; justify-content: flex-end; row-gap: .15rem; }
+  .footer-links { column-gap: .9rem; }
+}

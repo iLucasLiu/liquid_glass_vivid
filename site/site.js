@@ -15,9 +15,9 @@ copy.addEventListener('click', async () => {
   clearTimeout(clearStatus);
   try {
     await navigator.clipboard.writeText(document.querySelector('#code').textContent);
-    status.textContent = '已复制';
+    status.textContent = translated('已复制', 'Copied');
   } catch (_) {
-    status.textContent = '请选中代码后复制';
+    status.textContent = translated('请选中代码后复制', 'Select the code to copy it.');
   }
   clearStatus = setTimeout(() => { status.textContent = ''; }, 2500);
 });
@@ -43,3 +43,5 @@ video.addEventListener('timeupdate', () => {
     button.setAttribute('aria-pressed', String(active));
   });
 });
+
+document.addEventListener('vividlanguagechange', () => { status.textContent = ''; });
